@@ -1,0 +1,175 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+
+<meta name="theme-color" content="#020914">
+
+<title>JARVIS AI</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:radial-gradient(circle at center,#092747,#020914 70%);color:#8deaff;font-family:Arial,sans-serif;min-height:100vh;text-align:center}
+
+header{padding:25px 10px 5px;letter-spacing:6px;font-size:25px;text-shadow:0 0 15px #00bfff}
+
+.sub{font-size:10px;letter-spacing:4px;color:#4e9fbd}
+
+.reactor{width:230px;height:230px;margin:55px auto 25px;border:3px solid #16cfff;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 20px #00bfff,inset 0 0 30px #007bba;animation:pulse 3s infinite}
+
+.core{width:145px;height:145px;border:3px solid #7cecff;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#1479a4,#031426 70%);box-shadow:0 0 35px #00bfff;font-size:38px}
+
+@keyframes pulse{50%{box-shadow:0 0 45px #00cfff,inset 0 0 40px #008cff;transform:scale(1.035)}}
+
+#status{font-size:12px;letter-spacing:3px;margin:20px}
+
+#response{margin:20px auto;padding:15px;width:88%;min-height:65px;border:1px solid #167b9b;border-radius:12px;background:#031526;color:#c8f8ff;line-height:1.5}
+
+button{background:#063a58;color:#a9f4ff;border:1px solid #14bde9;border-radius:25px;padding:15px 23px;margin:8px;font-size:14px;box-shadow:0 0 12px #007da5}
+
+button:active{background:#08769b}
+
+input{width:85%;padding:15px;border-radius:20px;border:1px solid #16bde9;background:#06192a;color:white;font-size:16px}
+
+footer{font-size:10px;color:#397d9b;padding:25px}
+
+</style>
+
+</head>
+
+<body>
+
+<header>J.A.R.V.I.S.</header>
+
+<div class="sub">PERSONAL ARTIFICIAL INTELLIGENCE</div>
+
+<div class="reactor"><div class="core">J</div></div>
+
+<div id="status">SYSTEM ONLINE</div>
+
+<div id="response">Good day. I am JARVIS. All systems are online. How may I assist you?</div>
+
+<input id="question" placeholder="Enter a command...">
+
+<br>
+
+<button onclick="send()">SEND COMMAND</button>
+
+<button onclick="listen()">🎙 ACTIVATE VOICE</button>
+
+<button onclick="speak('JARVIS systems are online. At your service.')">🔊 TEST VOICE</button>
+
+<button onclick="stopVoice()">■ STOP VOICE</button>
+
+<footer>JARVIS AI · XR EDITION · SYSTEM 3.0</footer>
+
+<script>
+
+const statusBox=document.getElementById('status');
+
+const responseBox=document.getElementById('response');
+
+function speak(message){
+
+ speechSynthesis.cancel();
+
+ const u=new SpeechSynthesisUtterance(message);
+
+ u.lang='en-GB';u.volume=1;u.rate=0.92;u.pitch=0.85;
+
+ const voices=speechSynthesis.getVoices();
+
+ const british=voices.find(v=>v.lang==='en-GB'&&/male|daniel|oliver/i.test(v.name))
+
+ ||voices.find(v=>v.lang==='en-GB');
+
+ if(british)u.voice=british;
+
+ speechSynthesis.speak(u);
+
+}
+
+function answer(q){
+
+ const s=q.toLowerCase();
+
+ if(s.includes('time'))return 'The current time is '+new Date().toLocaleTimeString();
+
+ if(s.includes('date'))return 'Today is '+new Date().toLocaleDateString();
+
+ if(s.includes('hello')||s.includes('hi'))return 'Hello. JARVIS is at your service.';
+
+ if(s.includes('who are you'))return 'I am JARVIS, your personal assistant.';
+
+ if(s.includes('open youtube')){window.open('https://youtube.com','_blank');return 'Opening YouTube.'}
+
+ if(s.includes('open google')){window.open('https://google.com','_blank');return 'Opening Google.'}
+
+ return 'I received your command: '+q+'. My advanced AI connection has not yet been configured.';
+
+}
+
+function send(){
+
+ const q=document.getElementById('question').value.trim();
+
+ if(!q)return;
+
+ statusBox.textContent='PROCESSING';
+
+ const a=answer(q);
+
+ responseBox.textContent=a;
+
+ speak(a);
+
+ statusBox.textContent='SYSTEM ONLINE';
+
+}
+
+function listen(){
+
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+ if(!Speech){responseBox.textContent='Voice recognition is unavailable in this browser. Please use iPhone Dictation or Apple Shortcuts.';return}
+
+ const r=new Speech();
+
+ r.lang='en-GB';r.interimResults=false;
+
+ statusBox.textContent='LISTENING...';
+
+ r.onresult=e=>{
+
+ document.getElementById('question').value=e.results[0][0].transcript;
+
+ send();
+
+ };
+
+ r.onerror=()=>{statusBox.textContent='VOICE INPUT UNAVAILABLE';};
+
+ r.onend=()=>{if(statusBox.textContent==='LISTENING...')statusBox.textContent='SYSTEM ONLINE';};
+
+ r.start();
+
+}
+
+function stopVoice(){speechSynthesis.cancel();statusBox.textContent='VOICE STOPPED';}
+
+speechSynthesis.getVoices();
+
+</script>
+
+</body>
+
+</html>
